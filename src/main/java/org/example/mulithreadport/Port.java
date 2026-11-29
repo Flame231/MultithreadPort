@@ -1,6 +1,7 @@
 package org.example.mulithreadport;
 
-import java.util.Random;
+
+import java.util.concurrent.locks.Condition;
 import java.util.concurrent.locks.Lock;
 import java.util.concurrent.locks.ReentrantLock;
 
@@ -9,14 +10,18 @@ public class Port {
     private final int loadUnloadBound;
     private final int seaPierCount;
     private int warehouse;
+
+    private final Condition notEmpty = lock.newCondition();
+    private final Condition notFull = lock.newCondition();
+
     private static Lock lock = new ReentrantLock();
     private static Port reference;
 
     private Port(int... args) {
         this.warehouseCapacity = args[0];
-        this.warehouse = args[1];
-        this.loadUnloadBound = args[2];
-        this.seaPierCount = args[3];
+        this.loadUnloadBound = args[1];
+        this.seaPierCount = args[2];
+        this.warehouse = args[3];
     }
 
     public static Port getInstance() {
@@ -43,12 +48,26 @@ public class Port {
     }
 
 
-    public void load() {
-        warehouse = warehouse + new Random().nextInt(loadUnloadBound);
+    public void load() throws InterruptedException {
+            lock.lock();
+        if (warehouse >= 100){
+            notFull.await();
+        }
+        try {
+            warehouse++;
+        } finally {
+            lock.unlock();
+        }
     }
 
+
     public void unload() {
-        warehouse = warehouse - new Random().nextInt(loadUnloadBound);
+        lock.lock();
+        try {
+            warehouse--;
+        } finally {
+            lock.unlock();
+        }
     }
 
 }

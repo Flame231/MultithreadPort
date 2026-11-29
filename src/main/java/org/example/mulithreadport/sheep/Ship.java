@@ -1,19 +1,45 @@
 package org.example.mulithreadport.sheep;
 
-public class Ship {
+import org.example.mulithreadport.Port;
+
+import java.util.List;
+
+public class Ship implements Runnable {
+
+    Port port = Port.getInstance();
 
     protected int sheepCapacity;
     protected int containersToLoad;
-    protected int containersToUpload;
-    protected int currentContainersCount;
+    protected int containersToUnload;
+    protected int currentContainers;
 
-    public Ship(int... args) {
-        this.sheepCapacity = args[0];
-        this.containersToLoad = args[1];
-        this.containersToUpload = args[2];
-        this.currentContainersCount = args[3];
+    public Ship(List<Integer> args) {
+        this.sheepCapacity = args.get(0);
+        this.containersToLoad = args.get(1);
+        this.containersToUnload = args.get(2);
+        this.currentContainers = args.get(3);
     }
 
-    protected void load() {
+    @Override
+    public void run() {
+        while (containersToLoad > 0) {
+            port.unload();
+            containersToLoad--;
+            currentContainers++;
+        }
+        while (containersToUnload > 0) {
+            try {
+                port.load();
+            } catch (InterruptedException e) {
+                throw new RuntimeException(e);
+            }
+            containersToUnload--;
+            currentContainers--;
+        }
+        System.out.println("Ship, containters: " + getCurrentContainers());
+    }
+
+    public int getCurrentContainers() {
+        return currentContainers;
     }
 }

@@ -1,8 +1,9 @@
 package org.example.mulithreadport.parser;
 
-import org.example.mulithreadport.Port;
+
 import org.example.mulithreadport.parser.impl.Parser;
 
+import org.example.mulithreadport.Port;
 import java.util.List;
 
 public class PortParser implements Parser<Port> {

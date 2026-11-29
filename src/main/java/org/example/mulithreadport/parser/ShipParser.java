@@ -3,15 +3,18 @@ package org.example.mulithreadport.parser;
 import org.example.mulithreadport.parser.impl.Parser;
 import org.example.mulithreadport.sheep.Ship;
 
+import java.util.ArrayList;
 import java.util.List;
 
-public class ShipParser implements Parser<Ship> {
+public class ShipParser implements Parser<List<Ship>> {
     @Override
-    public Ship parse(List<String> text) {
-        int[] array = new int[text.size() - 4];
-        for (int i = 4; i < 4 + array.length; i++) {
-            array[i-4] = Integer.parseInt(text.get(i));
+    public List<Ship> parse(List<String> text) {
+        List<Integer> listNumbers = text.stream().map(Integer::parseInt).toList();
+        List<Ship> list = new ArrayList<>();
+        for (int i = 4; i < text.size(); i = i + 4) {
+            List<Integer> shipList = listNumbers.subList(i, i + 4);
+            list.add(new Ship(shipList));
         }
-        return new Ship(array);
+        return list;
     }
 }
