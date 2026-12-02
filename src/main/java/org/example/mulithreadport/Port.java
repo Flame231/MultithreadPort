@@ -48,23 +48,36 @@ public class Port {
     }
 
 
-    public void load() throws InterruptedException {
-            lock.lock();
-        if (warehouse >= 100){
-            notFull.await();
-        }
+    public boolean load() throws InterruptedException {
+        lock.lock();
         try {
+            while (warehouse >= 100) {
+                notFull.await();
+            }
+            System.out.println("loading");
             warehouse++;
+            if (warehouse > 0) {
+                notEmpty.signal();
+            }
+            return true;
         } finally {
             lock.unlock();
         }
     }
 
 
-    public void unload() {
+    public boolean unload() throws InterruptedException {
         lock.lock();
         try {
+            if (warehouse <= 0) {
+                return false;
+            }
+            System.out.println("unloading");
             warehouse--;
+            if (warehouse < 100) {
+                notFull.signal();
+            }
+            return true;
         } finally {
             lock.unlock();
         }

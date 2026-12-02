@@ -1,12 +1,17 @@
 package org.example.mulithreadport.sheep;
 
-import org.example.mulithreadport.Port;
+import org.example.mulithreadport.Pier;
 
 import java.util.List;
+import java.util.concurrent.TimeUnit;
 
 public class Ship implements Runnable {
 
-    Port port = Port.getInstance();
+    protected Pier pier;
+
+    public void setPier(Pier pier) {
+        this.pier = pier;
+    }
 
     protected int sheepCapacity;
     protected int containersToLoad;
@@ -22,21 +27,39 @@ public class Ship implements Runnable {
 
     @Override
     public void run() {
-        while (containersToLoad > 0) {
-            port.unload();
-            containersToLoad--;
-            currentContainers++;
-        }
-        while (containersToUnload > 0) {
-            try {
-                port.load();
-            } catch (InterruptedException e) {
-                throw new RuntimeException(e);
+        try {
+            while (containersToLoad > 0 || containersToUnload > 0) {
+                loadToShip();
+                unloadFromShip();
             }
-            containersToUnload--;
-            currentContainers--;
+        } catch (InterruptedException e) {
+            throw new RuntimeException();
         }
-        System.out.println("Ship, containters: " + getCurrentContainers());
+        System.out.println("Ship, containers: " + getCurrentContainers());
+    }
+
+    private void loadToShip() throws InterruptedException {
+        if (containersToLoad > 0) {
+            if (currentContainers < sheepCapacity) {
+                if (pier.unloadFromPort()) {
+                    containersToLoad--;
+                    currentContainers++;
+                    TimeUnit.MILLISECONDS.sleep(200);
+                }
+            }
+        }
+    }
+
+    private void unloadFromShip() throws InterruptedException {
+        if (containersToUnload > 0) {
+            if (currentContainers > 0) {
+                if (pier.loadToPort()) {
+                    containersToUnload--;
+                    currentContainers--;
+                    TimeUnit.MILLISECONDS.sleep(200);
+                }
+            }
+        }
     }
 
     public int getCurrentContainers() {
