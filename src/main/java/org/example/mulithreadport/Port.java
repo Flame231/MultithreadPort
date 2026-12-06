@@ -1,6 +1,8 @@
 package org.example.mulithreadport;
 
 
+import java.sql.Time;
+import java.util.concurrent.TimeUnit;
 import java.util.concurrent.locks.Condition;
 import java.util.concurrent.locks.Lock;
 import java.util.concurrent.locks.ReentrantLock;
@@ -48,39 +50,46 @@ public class Port {
     }
 
 
-    public boolean load() throws InterruptedException {
+    public boolean load() {
         lock.lock();
         try {
-            while (warehouse >= 100) {
+            while (warehouse == 100) {
                 notFull.await();
             }
             System.out.println("loading");
             warehouse++;
-            if (warehouse > 0) {
-                notEmpty.signal();
-            }
+            notEmpty.signal();
             return true;
+        } catch (InterruptedException e) {
+            throw new RuntimeException();
         } finally {
             lock.unlock();
         }
     }
 
 
-    public boolean unload() throws InterruptedException {
+    public boolean unload(int currentContainers, int containersToUnload) {
         lock.lock();
         try {
-            if (warehouse <= 0) {
-                return false;
+            while (warehouse == 0) {
+                if (containersToUnload != 0 && currentContainers != 0) {
+                    return false;
+                }
+                notEmpty.await();
             }
             System.out.println("unloading");
             warehouse--;
-            if (warehouse < 100) {
-                notFull.signal();
-            }
+            notFull.signal();
             return true;
+        } catch (InterruptedException e) {
+            throw new RuntimeException(e);
         } finally {
             lock.unlock();
+
         }
     }
 
+    public int getSeaPierCount() {
+        return seaPierCount;
+    }
 }

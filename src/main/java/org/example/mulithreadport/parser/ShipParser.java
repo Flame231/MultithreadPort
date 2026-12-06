@@ -10,15 +10,15 @@ import java.util.List;
 import java.util.Queue;
 import java.util.stream.Collectors;
 
-public class ShipParser implements Parser<ShipQueue> {
+public class ShipParser implements Parser<List<Ship>> {
     @Override
-    public ShipQueue parse(List<String> text) {
+    public List<Ship> parse(List<String> text) {
         List<Integer> listNumbers = text.stream().map(Integer::parseInt).toList();
         List<Ship> list = new ArrayList<>();
         for (int i = 4; i < text.size(); i = i + 4) {
             List<Integer> shipList = listNumbers.subList(i, i + 4);
             list.add(new Ship(shipList));
         }
-        return new ShipQueue(new ArrayDeque<Ship>(list));
+        return list;
     }
 }

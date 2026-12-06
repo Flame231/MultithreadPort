@@ -25,17 +25,16 @@ public class App {
         PortFileReader portFileReader = new PortFileReader();
         List<String> list = portFileReader.read(Path.of(FILEPATH));
         Parser<Port> portParser = new PortParser();
-        Parser<ShipQueue> shipParser = new ShipParser();
+        Parser<List<Ship>> shipParser = new ShipParser();
+        List<Ship> ships = shipParser.parse(list);
         Port port = portParser.parse(list);
-        ShipQueue ships = shipParser.parse(list);
-        List<Pier> list1 = new ArrayList<>();
-        for (int i = 0; i < 3; i++) {
-            list1.add(new Pier(ships, port));
+        Piers piers = new Piers(port);
+        for (Ship ship : ships) {
+            ship.setPiers(piers);
         }
-        for (Pier pier : list1) {
-            pier.start();
+        for (Ship ship : ships) {
+            ship.start();
         }
-
         System.out.println(port.getWarehouse());
     }
 }

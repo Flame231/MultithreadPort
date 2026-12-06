@@ -1,36 +1,23 @@
 package org.example.mulithreadport;
 
-import org.example.mulithreadport.sheep.Ship;
+import java.util.concurrent.locks.Lock;
+import java.util.concurrent.locks.ReentrantLock;
 
-import java.util.Optional;
+public class Pier {
 
-public class Pier extends Thread {
-
-    ShipQueue ships;
     Port port = Port.getInstance();
+    Lock lock = new ReentrantLock();
 
-
-    public Pier(ShipQueue ships, Port port) {
-        this.ships = ships;
+    public Pier(Port port) {
         this.port = port;
     }
 
-    @Override
-    public void run() {
-        Optional<Ship> optionalShip = ships.nextShip();
-        while (optionalShip.isPresent()) {
-            Ship ship = optionalShip.get();
-            ship.setPier(this);
-            ship.run();
-            optionalShip = ships.nextShip();
-        }
+
+    public boolean loadToPort() {
+        return port.load();
     }
 
-    public boolean loadToPort() throws InterruptedException {
-       return port.load();
-    }
-
-    public boolean unloadFromPort() throws InterruptedException {
-       return port.unload();
+    public boolean unloadFromPort(int currentContainers, int containersToUnload) {
+        return port.unload(currentContainers, containersToUnload);
     }
 }
